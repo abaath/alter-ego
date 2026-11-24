@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { AvatarChoice } from '../types/character'
 import type { GameState, Quest } from '../types/game'
 import { applyCompletion, applySkillUnlock, gameReducer } from './gameReducer'
 import { addDays } from './dates'
@@ -315,5 +316,122 @@ describe('applySkillUnlock', () => {
     expect(first.achievements).toEqual(['first-skill'])
     expect(second.achievements).toEqual([])
     expect(third.achievements).toEqual(['branch-master'])
+  })
+})
+
+describe('SET_AVATAR', () => {
+  const upload = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='
+
+  it('sets a built-in emblem and changes nothing else', () => {
+    const start = makeState()
+    const state = gameReducer(start, { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'vanguard' } })
+    expect(state.character.avatar).toEqual({ kind: 'emblem', id: 'vanguard' })
+    expect({ ...state.character, avatar: undefined }).toEqual({ ...start.character, avatar: undefined })
+    expect(state.quests).toBe(start.quests)
+    expect(start.character.avatar).toBeUndefined()
+  })
+
+  it('sets an uploaded image and cleans its description', () => {
+    const state = gameReducer(makeState(), {
+      type: 'SET_AVATAR',
+      avatar: { kind: 'upload', dataUrl: upload, description: '  me   on the  trail ' },
+    })
+    expect(state.character.avatar).toEqual({ kind: 'upload', dataUrl: upload, description: 'me on the trail' })
+  })
+
+  it('switches from an uploaded image back to an emblem', () => {
+    const withUpload = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: upload } })
+    const state = gameReducer(withUpload, { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'seeker' } })
+    expect(state.character.avatar).toEqual({ kind: 'emblem', id: 'seeker' })
+  })
+
+  it.each([
+    ['an unknown emblem', { kind: 'emblem', id: 'dragon' }],
+    ['an SVG data URL', { kind: 'upload', dataUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' }],
+    ['a remote URL', { kind: 'upload', dataUrl: 'https://example.com/me.png' }],
+    ['null', null],
+  ])('ignores an invalid payload (%s) and returns the same state', (_label, avatar) => {
+    const start = makeState()
+    expect(gameReducer(start, { type: 'SET_AVATAR', avatar: avatar as unknown as AvatarChoice })).toBe(start)
+  })
+
+  it('returns the same state when the avatar is unchanged', () => {
+    const start = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'sage' } })
+    expect(gameReducer(start, { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'sage' } })).toBe(start)
+  })
+})
+
+describe('saved uploads', () => {
+  const imageA = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='
+  const imageB = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+
+  it('SET_AVATAR with an upload also saves it as the saved image', () => {
+    const state = gameReducer(makeState(), {
+      type: 'SET_AVATAR',
+      avatar: { kind: 'upload', dataUrl: imageA, description: ' me ' },
+    })
+    expect(state.character.savedUpload).toEqual({ dataUrl: imageA, description: 'me' })
+  })
+
+  it('choosing an emblem keeps the saved image', () => {
+    const withUpload = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    const state = gameReducer(withUpload, { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'oracle' } })
+    expect(state.character.avatar).toEqual({ kind: 'emblem', id: 'oracle' })
+    expect(state.character.savedUpload).toEqual({ dataUrl: imageA })
+  })
+
+  it('uploading a new image replaces the saved one', () => {
+    const first = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    const state = gameReducer(first, { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageB } })
+    expect(state.character.savedUpload).toEqual({ dataUrl: imageB })
+  })
+
+  it('editing the description of the active upload updates the saved image too', () => {
+    const first = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    const state = gameReducer(first, {
+      type: 'SET_AVATAR',
+      avatar: { kind: 'upload', dataUrl: imageA, description: 'summit' },
+    })
+    expect(state.character.savedUpload).toEqual({ dataUrl: imageA, description: 'summit' })
+  })
+
+  it('fills in a missing saved image when the active upload is set again', () => {
+    const start = makeState()
+    start.character = { ...start.character, avatar: { kind: 'upload', dataUrl: imageA } }
+    const state = gameReducer(start, { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    expect(state).not.toBe(start)
+    expect(state.character.savedUpload).toEqual({ dataUrl: imageA })
+  })
+
+  it('returns the same state when both the avatar and the saved image are unchanged', () => {
+    const start = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    expect(gameReducer(start, { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })).toBe(start)
+  })
+
+  it('CLEAR_UPLOAD removes the saved image and keeps an active emblem', () => {
+    const withUpload = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    const onEmblem = gameReducer(withUpload, { type: 'SET_AVATAR', avatar: { kind: 'emblem', id: 'sage' } })
+    const state = gameReducer(onEmblem, { type: 'CLEAR_UPLOAD' })
+    expect(state.character.avatar).toEqual({ kind: 'emblem', id: 'sage' })
+    expect('savedUpload' in state.character).toBe(false)
+  })
+
+  it('CLEAR_UPLOAD falls back to the default emblem when the removed image was active', () => {
+    const withUpload = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: imageA } })
+    const state = gameReducer(withUpload, { type: 'CLEAR_UPLOAD' })
+    expect(state.character.avatar).toEqual({ kind: 'emblem', id: 'seeker' })
+    expect('savedUpload' in state.character).toBe(false)
+  })
+
+  it('CLEAR_UPLOAD also removes a corrupted saved image', () => {
+    const start = makeState()
+    start.character = { ...start.character, savedUpload: { dataUrl: 'javascript:alert(1)' } }
+    const state = gameReducer(start, { type: 'CLEAR_UPLOAD' })
+    expect('savedUpload' in state.character).toBe(false)
+  })
+
+  it('CLEAR_UPLOAD returns the same state when there is nothing to remove', () => {
+    const start = makeState()
+    expect(gameReducer(start, { type: 'CLEAR_UPLOAD' })).toBe(start)
   })
 })

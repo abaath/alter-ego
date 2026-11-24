@@ -1,3 +1,5 @@
+import { resolveSavedUpload } from '../game/avatar'
+import { planAvatarSave } from '../game/avatarSave'
 import { getSkill } from '../game/skills'
 import { computeQuestStats } from '../game/stats'
 import { useGame } from '../hooks/useGame'
@@ -19,6 +21,9 @@ export function CharacterScreen() {
           character={state.character}
           skillNames={skillNames}
           onRename={(name) => dispatch({ type: 'RENAME_CHARACTER', name })}
+          onSaveAvatar={({ avatar, savedUpload }) =>
+            planAvatarSave(resolveSavedUpload(state.character), savedUpload, avatar).forEach(dispatch)
+          }
         />
         <QuestStatsPanel stats={stats} />
       </div>

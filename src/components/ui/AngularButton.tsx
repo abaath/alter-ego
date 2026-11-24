@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { FrameLayers } from './Frame'
 import type { FrameFill, FrameTone } from './Frame'
 
@@ -16,7 +16,8 @@ const SIZE_CLASS: Record<Size, string> = {
   icon: 'chamfer-sm p-1.5',
 }
 
-interface AngularButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** ComponentProps<'button'> includes `ref`, which React 19 passes through as an ordinary prop. */
+interface AngularButtonProps extends ComponentProps<'button'> {
   variant?: Variant
   size?: Size
 }
