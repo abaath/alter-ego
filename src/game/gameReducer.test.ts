@@ -435,3 +435,42 @@ describe('saved uploads', () => {
     expect(gameReducer(start, { type: 'CLEAR_UPLOAD' })).toBe(start)
   })
 })
+
+describe('LOAD_STATE (adopting a newer save from another tab)', () => {
+  const image = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='
+
+  function otherTab(): GameState {
+    const base = makeState()
+    return {
+      ...base,
+      character: { ...base.character, name: 'Other tab', totalXp: 900 },
+      log: [{ questId: 'q-read', date: '2026-11-24', xp: 50, attribute: 'knowledge', points: 2 }],
+      unlockedSkills: [{ id: 'knowledge-1', date: '2026-11-24' }],
+      achievements: [{ id: 'first-quest', date: '2026-11-24' }],
+    }
+  }
+
+  it('replaces the game progress with the loaded state', () => {
+    const state = gameReducer(makeState(), { type: 'LOAD_STATE', state: otherTab() })
+    expect(state.character.name).toBe('Other tab')
+    expect(state.character.totalXp).toBe(900)
+    expect(state.log).toEqual(otherTab().log)
+    expect(state.unlockedSkills).toEqual(otherTab().unlockedSkills)
+    expect(state.achievements).toEqual(otherTab().achievements)
+    expect(state.quests).toEqual(otherTab().quests)
+  })
+
+  it("keeps this tab's avatar and kept image (they are saved under their own key)", () => {
+    const start = gameReducer(makeState(), { type: 'SET_AVATAR', avatar: { kind: 'upload', dataUrl: image } })
+    const incoming = { ...otherTab(), character: { ...otherTab().character, avatar: { kind: 'emblem' as const, id: 'oracle' as const } } }
+    const state = gameReducer(start, { type: 'LOAD_STATE', state: incoming })
+    expect(state.character.avatar).toEqual({ kind: 'upload', dataUrl: image })
+    expect(state.character.savedUpload).toEqual({ dataUrl: image })
+  })
+
+  it('does not add avatar fields when this tab has none', () => {
+    const state = gameReducer(makeState(), { type: 'LOAD_STATE', state: otherTab() })
+    expect('avatar' in state.character).toBe(false)
+    expect('savedUpload' in state.character).toBe(false)
+  })
+})
