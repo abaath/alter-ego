@@ -41,6 +41,8 @@ A premium dark RPG-style self-improvement web app.
 
 Define these as Tailwind v4 theme tokens in CSS (`@theme`). Never hard-code hex values in components.
 
+Angular style: no rounded corners; use Frame/chamfer utilities; focus rings go on the unclipped outer element.
+
 ## Code rules
 - Game logic lives in pure TypeScript functions (no React, no DOM, no storage), separate from UI components.
 - Only `src/utils/storage.ts` touches LocalStorage.
@@ -49,4 +51,3 @@ Define these as Tailwind v4 theme tokens in CSS (`@theme`). Never hard-code hex 
 
 ## Current phase
 Phase 4: Progression systems (complete).
-Visual redesign pass (in progress).
