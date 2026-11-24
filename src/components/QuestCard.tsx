@@ -3,14 +3,17 @@ import { DIFFICULTIES, QUEST_CATEGORIES } from '../data/questOptions'
 import { rewardFor } from '../game/rewards'
 import type { Difficulty, Quest } from '../types/game'
 import { ATTRIBUTE_ICONS } from './attributeIcons'
+import { AngularButton } from './ui/AngularButton'
+import { Frame } from './ui/Frame'
+import type { FrameTone } from './ui/Frame'
 
 export type QuestStatus = 'available' | 'done-today' | 'completed'
 
-const DIFFICULTY_CLASS: Record<Difficulty, string> = {
-  easy: 'border-secondary/40 text-secondary',
-  medium: 'border-secondary/40 text-secondary',
-  hard: 'border-primary text-primary',
-  epic: 'border-accent text-accent',
+const DIFFICULTY_LOOK: Record<Difficulty, { tone: FrameTone; text: string }> = {
+  easy: { tone: 'secondary', text: 'text-secondary' },
+  medium: { tone: 'secondary', text: 'text-secondary' },
+  hard: { tone: 'primary', text: 'text-primary-text' },
+  epic: { tone: 'accent', text: 'text-accent' },
 }
 
 const BUTTON_TEXT: Record<QuestStatus, string> = {
@@ -34,7 +37,7 @@ export function QuestCard({ quest, status, onComplete }: QuestCardProps) {
   const buttonText = BUTTON_TEXT[status]
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-primary/20 p-4 sm:flex-row sm:items-start">
+    <Frame as="li" chamfer="sm" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
@@ -43,27 +46,31 @@ export function QuestCard({ quest, status, onComplete }: QuestCardProps) {
             <p className="mt-1 break-words text-sm text-secondary">{quest.description}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full border border-secondary/40 px-2 py-0.5 text-secondary">
+            <Frame as="span" tone="secondary" chamfer="sm" className="px-2.5 py-0.5 text-secondary">
               {categoryLabel}
-            </span>
-            <span className={`rounded-full border px-2 py-0.5 ${DIFFICULTY_CLASS[quest.difficulty]}`}>
+            </Frame>
+            <Frame
+              as="span"
+              tone={DIFFICULTY_LOOK[quest.difficulty].tone}
+              chamfer="sm"
+              className={`px-2.5 py-0.5 ${DIFFICULTY_LOOK[quest.difficulty].text}`}
+            >
               {difficultyLabel}
-            </span>
+            </Frame>
           </div>
           <p className="mt-2 text-sm font-semibold text-accent">
             +{reward.xp} XP · +{reward.points} {attributeLabel}
           </p>
         </div>
       </div>
-      <button
-        type="button"
+      <AngularButton
         onClick={onComplete}
         disabled={status !== 'available'}
         aria-label={`${buttonText}: ${quest.title}`}
-        className="shrink-0 rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-semibold text-bg hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-secondary/40 disabled:bg-transparent disabled:text-secondary"
+        className="shrink-0"
       >
         {buttonText}
-      </button>
-    </li>
+      </AngularButton>
+    </Frame>
   )
 }

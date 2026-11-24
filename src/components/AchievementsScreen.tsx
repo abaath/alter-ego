@@ -1,15 +1,16 @@
 import { ACHIEVEMENTS } from '../data/achievements'
 import { useGame } from '../hooks/useGame'
 import { ACHIEVEMENT_ICONS } from './achievementIcons'
+import { Frame } from './ui/Frame'
 
 export function AchievementsScreen() {
   const { state } = useGame()
   const earnedOn = new Map(state.achievements.map((entry) => [entry.id, entry.date]))
 
   return (
-    <section aria-labelledby="achievements-heading" className="rounded-2xl bg-panel p-6">
+    <Frame as="section" aria-labelledby="achievements-heading" chamfer="lg" className="p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="achievements-heading" className="font-display text-lg font-semibold text-primary">
+        <h2 id="achievements-heading" className="font-display text-lg font-semibold text-primary-text">
           Achievements
         </h2>
         <p className="text-sm text-secondary">
@@ -22,11 +23,13 @@ export function AchievementsScreen() {
           const date = earnedOn.get(achievement.id)
           const earned = date !== undefined
           return (
-            <li
+            <Frame
+              as="li"
               key={achievement.id}
-              className={`flex items-start gap-3 rounded-xl border p-4 ${
-                earned ? 'border-accent text-accent' : 'border-secondary/30 text-secondary opacity-70'
-              }`}
+              tone={earned ? 'accent' : 'muted'}
+              fill={earned ? 'gold' : 'panel'}
+              chamfer="sm"
+              className={`flex items-start gap-3 p-4 ${earned ? 'text-accent' : 'text-secondary'}`}
             >
               <Icon size={24} aria-hidden="true" className="mt-0.5 shrink-0" />
               <div className="min-w-0">
@@ -34,10 +37,10 @@ export function AchievementsScreen() {
                 <p className="mt-1 text-sm text-secondary">{achievement.description}</p>
                 <p className="mt-1 text-xs font-semibold">{earned ? `Earned ${date}` : 'Not earned yet'}</p>
               </div>
-            </li>
+            </Frame>
           )
         })}
       </ul>
-    </section>
+    </Frame>
   )
 }

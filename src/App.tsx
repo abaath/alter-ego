@@ -31,7 +31,7 @@ function App() {
     <div className="min-h-svh">
       <header className="border-b border-primary/20 px-4 pt-4 sm:px-6">
         <div className="mx-auto flex max-w-5xl flex-col gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-widest text-primary">
+          <h1 className="font-display text-2xl font-bold tracking-widest text-primary-text">
             ALTER EGO
           </h1>
           <TabNav tabs={TABS} activeId={activeTab} onChange={setActiveTab} label="Main sections" />

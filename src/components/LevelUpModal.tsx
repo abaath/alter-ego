@@ -1,6 +1,8 @@
 import { Trophy } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useId, useRef } from 'react'
+import { AngularButton } from './ui/AngularButton'
+import { FrameLayers } from './ui/Frame'
 
 interface LevelUpModalProps {
   level: number
@@ -33,13 +35,16 @@ export function LevelUpModal({ level, levelsGained, newTitle, evolved = false, o
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby={`${id}-title`}
-      className="m-auto w-[min(90vw,24rem)] rounded-2xl border border-accent bg-panel p-8 text-center text-fg backdrop:bg-bg/80"
+      // The dialog itself is transparent and unclipped; the angular frame is drawn inside it.
+      className="m-auto w-[min(90vw,24rem)] overflow-visible border-0 bg-transparent p-1 text-center text-fg backdrop:bg-bg/80"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        className="relative isolate chamfer-lg p-8"
       >
+        <FrameLayers tone="accent" fill="gold" />
         <motion.div
           initial={{ y: 0 }}
           animate={{ y: [0, -8, 0] }}
@@ -61,13 +66,9 @@ export function LevelUpModal({ level, levelsGained, newTitle, evolved = false, o
         )}
         {evolved && <p className="mt-1 text-sm font-semibold text-secondary">Your avatar evolved!</p>}
         <form method="dialog" className="mt-6">
-          <button
-            type="submit"
-            autoFocus
-            className="w-full rounded-lg border border-primary bg-primary px-4 py-2 font-semibold text-bg hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
+          <AngularButton type="submit" autoFocus className="w-full">
             Continue
-          </button>
+          </AngularButton>
         </form>
       </motion.div>
     </dialog>

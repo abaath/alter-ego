@@ -5,6 +5,7 @@ import type { Character } from '../types/character'
 import { CharacterAvatar } from './CharacterAvatar'
 import { CharacterName } from './CharacterName'
 import { ProgressBar } from './ProgressBar'
+import { Frame } from './ui/Frame'
 
 interface CharacterCardProps {
   character: Character
@@ -17,15 +18,21 @@ export function CharacterCard({ character, skillNames, onRename }: CharacterCard
   const xpInLevel = xpIntoLevel(character.totalXp)
 
   return (
-    <section aria-label="Character" className="rounded-2xl bg-panel p-6">
+    <Frame as="section" aria-label="Character" chamfer="lg" className="p-6">
       <div className="flex items-center gap-4">
         <CharacterAvatar name={character.name} stage={evolutionStage(level)} />
         <div className="min-w-0 flex-1">
           <CharacterName name={character.name} onRename={onRename} />
           <p className="text-sm text-secondary">{titleForLevel(level)}</p>
-          <span className="mt-2 inline-block rounded-full border border-accent px-3 py-0.5 text-sm font-semibold text-accent">
+          <Frame
+            as="span"
+            tone="accent"
+            fill="gold"
+            chamfer="sm"
+            className="mt-2 inline-block px-3 py-0.5 text-sm font-semibold text-accent"
+          >
             Level {level}
-          </span>
+          </Frame>
         </div>
       </div>
 
@@ -49,16 +56,20 @@ export function CharacterCard({ character, skillNames, onRename }: CharacterCard
         ) : (
           <ul className="mt-2 flex flex-wrap gap-2">
             {skillNames.map((skillName) => (
-              <li
+              <Frame
+                as="li"
                 key={skillName}
-                className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent"
+                tone="accent"
+                fill="gold"
+                chamfer="sm"
+                className="px-2.5 py-0.5 text-xs font-semibold text-accent"
               >
                 {skillName}
-              </li>
+              </Frame>
             ))}
           </ul>
         )}
       </div>
-    </section>
+    </Frame>
   )
 }

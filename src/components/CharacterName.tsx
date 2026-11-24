@@ -59,7 +59,7 @@ export function CharacterName({ name, onRename }: CharacterNameProps) {
         onBlur={finishEditing}
         autoFocus
         aria-label="Character name"
-        className="w-full rounded-md border border-primary bg-bg px-2 py-1 font-display text-2xl font-bold text-fg outline-none focus:ring-2 focus:ring-primary"
+        className="w-full border border-primary bg-bg px-2 py-1 font-display text-2xl font-bold text-fg bevel focus:outline-2 focus:outline-offset-1 focus:outline-primary"
       />
     )
   }
@@ -72,7 +72,7 @@ export function CharacterName({ name, onRename }: CharacterNameProps) {
         type="button"
         onClick={startEditing}
         aria-label="Edit character name"
-        className="shrink-0 rounded-md p-1 text-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+        className="shrink-0 border border-transparent p-1 text-secondary hover:border-secondary/30 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
       >
         <Pencil size={18} aria-hidden="true" />
       </button>

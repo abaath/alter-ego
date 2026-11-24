@@ -15,6 +15,7 @@ import { LevelUpModal } from './LevelUpModal'
 import { QuestCard } from './QuestCard'
 import type { QuestStatus } from './QuestCard'
 import { RewardMessage } from './RewardMessage'
+import { Frame } from './ui/Frame'
 
 const REWARD_MESSAGE_MS = 4000
 
@@ -74,12 +75,14 @@ export function QuestsScreen() {
       <div className="space-y-6 lg:col-span-2">
         <RewardMessage reward={reward} />
         {sections.map((section) => (
-          <section
+          <Frame
+            as="section"
             key={section.id}
             aria-labelledby={`${section.id}-heading`}
-            className="rounded-2xl bg-panel p-6"
+            chamfer="lg"
+            className="p-6"
           >
-            <h2 id={`${section.id}-heading`} className="font-display text-lg font-semibold text-primary">
+            <h2 id={`${section.id}-heading`} className="font-display text-lg font-semibold text-primary-text">
               {section.title}
             </h2>
             {section.quests.length === 0 ? (
@@ -96,7 +99,7 @@ export function QuestsScreen() {
                 ))}
               </ul>
             )}
-          </section>
+          </Frame>
         ))}
       </div>
       <AddQuestForm onAdd={(quest) => dispatch({ type: 'ADD_QUEST', quest })} />

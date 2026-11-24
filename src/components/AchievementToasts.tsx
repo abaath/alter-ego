@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { ACHIEVEMENTS } from '../data/achievements'
 import type { AchievementId } from '../types/game'
 import { ACHIEVEMENT_ICONS } from './achievementIcons'
+import { AngularButton } from './ui/AngularButton'
+import { FrameLayers } from './ui/Frame'
 
 const TOAST_MS = 5000
 
@@ -50,21 +52,24 @@ function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (key: number
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 40 }}
       transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-      className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-accent bg-panel p-4 shadow-lg sm:w-80"
+      // drop-shadow follows the chamfered layers, unlike box-shadow which would be rectangular.
+      className="pointer-events-auto relative isolate chamfer-md flex w-full items-start gap-3 p-4 drop-shadow-lg sm:w-80"
     >
+      <FrameLayers tone="accent" fill="panel" />
       <Icon size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium uppercase tracking-wider text-secondary">Achievement unlocked</p>
         <p className="font-semibold text-accent">{title}</p>
       </div>
-      <button
-        type="button"
+      <AngularButton
+        variant="quiet"
+        size="icon"
         onClick={() => onDismiss(toast.key)}
         aria-label={`Dismiss ${title}`}
-        className="shrink-0 rounded-md p-1 text-secondary hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
+        className="shrink-0"
       >
         <X size={16} aria-hidden="true" />
-      </button>
+      </AngularButton>
     </motion.div>
   )
 }

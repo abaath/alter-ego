@@ -1,6 +1,7 @@
 import { ATTRIBUTES } from '../data/attributes'
 import type { AttributeValues } from '../types/character'
 import { AttributeCard } from './AttributeCard'
+import { Frame } from './ui/Frame'
 
 interface AttributesPanelProps {
   values: AttributeValues
@@ -8,8 +9,8 @@ interface AttributesPanelProps {
 
 export function AttributesPanel({ values }: AttributesPanelProps) {
   return (
-    <section aria-labelledby="attributes-heading" className="rounded-2xl bg-panel p-6">
-      <h2 id="attributes-heading" className="font-display text-lg font-semibold text-primary">
+    <Frame as="section" aria-labelledby="attributes-heading" chamfer="lg" className="p-6">
+      <h2 id="attributes-heading" className="font-display text-lg font-semibold text-primary-text">
         Attributes
       </h2>
       <ul className="mt-4 space-y-3">
@@ -17,6 +18,6 @@ export function AttributesPanel({ values }: AttributesPanelProps) {
           <AttributeCard key={definition.key} definition={definition} value={values[definition.key]} />
         ))}
       </ul>
-    </section>
+    </Frame>
   )
 }
