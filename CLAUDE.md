@@ -45,6 +45,7 @@ Define these as Tailwind v4 theme tokens in CSS (`@theme`). Never hard-code hex 
 - Game logic lives in pure TypeScript functions (no React, no DOM, no storage), separate from UI components.
 - Only `src/utils/storage.ts` touches LocalStorage.
 - Never claim something works until it has been tested (build, lint, tests, or a browser check), and show the evidence.
+- Write a Vitest test alongside every piece of game logic. Tests must pass before a feature is called done.
 
 ## Current phase
-Phase 1: Foundation & setup (in progress).
+Phase 1: Foundation & setup (complete).
