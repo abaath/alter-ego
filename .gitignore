@@ -25,3 +25,7 @@ dist-ssr
 
 # Playwright MCP snapshots and logs
 .playwright-mcp/
+
+# Playwright test output
+test-results/
+playwright-report/

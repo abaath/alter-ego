@@ -16,6 +16,8 @@ export type GameAction =
   | { type: 'UNLOCK_SKILL'; skillId: string; date: string }
   | { type: 'SET_AVATAR'; avatar: AvatarChoice }
   | { type: 'CLEAR_UPLOAD' }
+  /** Adopt a newer (already validated) save written by another tab. */
+  | { type: 'LOAD_STATE'; state: GameState }
 
 /** What a successful completion earned, for the reward message and level-up modal. */
 export interface CompletionResult {
@@ -178,6 +180,25 @@ function clearUpload(state: GameState): GameState {
   return { ...state, character: activeIsUpload ? { ...rest, avatar: DEFAULT_AVATAR } : rest }
 }
 
+/**
+ * Replaces the game progress with a loaded state but keeps this tab's avatar and kept image,
+ * which are saved under their own key.
+ */
+function loadState(state: GameState, incoming: GameState): GameState {
+  const { name, totalXp, attributes } = incoming.character
+  const { avatar, savedUpload } = state.character
+  const character: GameState['character'] = { name, totalXp, attributes }
+  if (avatar !== undefined) character.avatar = avatar
+  if (savedUpload !== undefined) character.savedUpload = savedUpload
+  return {
+    character,
+    quests: incoming.quests,
+    log: incoming.log,
+    unlockedSkills: incoming.unlockedSkills,
+    achievements: incoming.achievements,
+  }
+}
+
 /** Pure reducer: never reads the clock or storage, never changes `state` in place. */
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -193,5 +214,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return setAvatar(state, action.avatar)
     case 'CLEAR_UPLOAD':
       return clearUpload(state)
+    case 'LOAD_STATE':
+      return loadState(state, action.state)
   }
 }

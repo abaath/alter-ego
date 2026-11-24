@@ -12,11 +12,12 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* "user": follow the system's reduced-motion setting for every Motion animation. */}
     <MotionConfig reducedMotion="user">
-      <GameProvider>
-        <NotificationProvider>
+      {/* Notifications wrap the game so loading and saving can show notices. */}
+      <NotificationProvider>
+        <GameProvider>
           <App />
-        </NotificationProvider>
-      </GameProvider>
+        </GameProvider>
+      </NotificationProvider>
     </MotionConfig>
   </StrictMode>,
 )

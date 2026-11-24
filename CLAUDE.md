@@ -49,9 +49,23 @@ Angular style: no rounded corners; use Frame/chamfer utilities; focus rings go o
 - Never claim something works until it has been tested (build, lint, tests, or a browser check), and show the evidence.
 - Write a Vitest test alongside every piece of game logic. Tests must pass before a feature is called done.
 
-## Current phase
-Phase 4: Progression systems (complete).
+## Saving (rules from Phase 5)
+- Two independent keys: `alter-ego:save` (game) and `alter-ego:avatar` (avatar + kept image), each versioned. Change a format only with a version bump and a tested migration; a save from a newer version is never overwritten.
+- Loading never crashes: corrupted or partial data falls back field by field. A full avatar store resets the avatar to an emblem with a toast.
+- Game saves are debounced (500 ms) and flushed when the page is hidden; another tab's newer save (higher revision) is adopted, never written back.
 
-## Phase 5 notes
-- Persist `avatar` and `savedUpload` together under the `alter-ego:avatar` key (separate from the main save), both revalidated on load with a fallback to the default emblem.
-- If saving the avatar hits the storage limit, revert to an emblem and show a toast saying the avatar was reset to an emblem.
+## Testing
+- `npm test`: Vitest unit tests; component tests opt into jsdom per file (`// @vitest-environment jsdom`).
+- `npm run test:e2e`: Playwright against the production build, using the installed Google Chrome (no browser download).
+- `.npmrc` keeps npm's logs and cache inside this folder. Never run an `npx` tool that is not already in `node_modules`.
+
+## Current phase
+Phase 5: Persistence & testing (complete). Next: Phase 6 (Portfolio & launch), plan first.
+
+## Approved additions beyond the MVP list
+- Avatar picker (emblems, local image upload, kept image): built.
+- Title screen and centred header: approved as an addition, parked; its plan still needs approval before building.
+
+## Parked ideas (plans written, not yet approved or built)
+- Avatar upload slots and level-locked emblems (the avatar save's v2 slot migration is a tested stub).
+- Dev-only `?devXp` preview (dev builds only, never over an existing save).
