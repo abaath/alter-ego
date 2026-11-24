@@ -51,3 +51,7 @@ Angular style: no rounded corners; use Frame/chamfer utilities; focus rings go o
 
 ## Current phase
 Phase 4: Progression systems (complete).
+
+## Phase 5 notes
+- Persist `avatar` and `savedUpload` together under the `alter-ego:avatar` key (separate from the main save), both revalidated on load with a fallback to the default emblem.
+- If saving the avatar hits the storage limit, revert to an emblem and show a toast saying the avatar was reset to an emblem.

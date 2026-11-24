@@ -1,6 +1,7 @@
-import type { AttributeKey } from '../types/character'
+import type { AttributeKey, AvatarChoice } from '../types/character'
 import type { AchievementId, GameState, Quest } from '../types/game'
 import { evaluateAchievements } from './achievements'
+import { DEFAULT_AVATAR, parseAvatar, parseSavedUpload } from './avatar'
 import { isDateKey } from './dates'
 import { levelFromXp, levelsGained } from './level'
 import { normalizeName } from './name'
@@ -13,6 +14,8 @@ export type GameAction =
   | { type: 'COMPLETE_QUEST'; questId: string; date: string }
   | { type: 'RENAME_CHARACTER'; name: string }
   | { type: 'UNLOCK_SKILL'; skillId: string; date: string }
+  | { type: 'SET_AVATAR'; avatar: AvatarChoice }
+  | { type: 'CLEAR_UPLOAD' }
 
 /** What a successful completion earned, for the reward message and level-up modal. */
 export interface CompletionResult {
@@ -137,6 +140,44 @@ function renameCharacter(state: GameState, input: string): GameState {
   return { ...state, character: { ...state.character, name } }
 }
 
+function sameValue(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/**
+ * Re-checks the payload with parseAvatar (the picker already validated it; this guards every
+ * other path). An upload also becomes the saved image; an emblem leaves the saved image alone.
+ * Invalid or unchanged: returns the same state.
+ */
+function setAvatar(state: GameState, input: unknown): GameState {
+  const avatar = parseAvatar(input)
+  if (avatar === null) return state
+  const savedUpload =
+    avatar.kind === 'upload'
+      ? parseSavedUpload({ dataUrl: avatar.dataUrl, description: avatar.description })
+      : parseSavedUpload(state.character.savedUpload)
+  if (
+    sameValue(avatar, parseAvatar(state.character.avatar)) &&
+    sameValue(savedUpload, parseSavedUpload(state.character.savedUpload))
+  ) {
+    return state
+  }
+  const character = { ...state.character, avatar }
+  if (avatar.kind === 'upload' && savedUpload) character.savedUpload = savedUpload
+  return { ...state, character }
+}
+
+/**
+ * Removes the saved image (including a corrupted one). If an uploaded image was the active
+ * avatar, falls back to the default emblem. Nothing to remove: returns the same state.
+ */
+function clearUpload(state: GameState): GameState {
+  const { savedUpload, ...rest } = state.character
+  const activeIsUpload = state.character.avatar?.kind === 'upload'
+  if (savedUpload === undefined && !activeIsUpload) return state
+  return { ...state, character: activeIsUpload ? { ...rest, avatar: DEFAULT_AVATAR } : rest }
+}
+
 /** Pure reducer: never reads the clock or storage, never changes `state` in place. */
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -148,5 +189,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return renameCharacter(state, action.name)
     case 'UNLOCK_SKILL':
       return applySkillUnlock(state, action.skillId, action.date).state
+    case 'SET_AVATAR':
+      return setAvatar(state, action.avatar)
+    case 'CLEAR_UPLOAD':
+      return clearUpload(state)
   }
 }
