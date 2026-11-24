@@ -2,6 +2,7 @@ import { ATTRIBUTE_MAX } from '../data/attributes'
 import type { AttributeDefinition } from '../types/character'
 import { ATTRIBUTE_ICONS } from './attributeIcons'
 import { ProgressBar } from './ProgressBar'
+import { Frame } from './ui/Frame'
 
 interface AttributeCardProps {
   definition: AttributeDefinition
@@ -12,7 +13,7 @@ export function AttributeCard({ definition, value }: AttributeCardProps) {
   const Icon = ATTRIBUTE_ICONS[definition.key]
 
   return (
-    <li className="rounded-xl border border-primary/20 p-4">
+    <Frame as="li" chamfer="sm" className="p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Icon size={18} aria-hidden="true" className="text-primary" />
@@ -26,6 +27,6 @@ export function AttributeCard({ definition, value }: AttributeCardProps) {
       <div className="mt-3">
         <ProgressBar value={value} max={ATTRIBUTE_MAX} label={definition.label} tone="primary" />
       </div>
-    </li>
+    </Frame>
   )
 }

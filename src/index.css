@@ -11,6 +11,32 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
 
+  /* Angular design: remove Tailwind's border-radius scale (rounded-sm, -md, -lg, -xl, -2xl ...). */
+  --radius-*: initial;
+
+  --animate-gem-pulse: gem-pulse 2s ease-in-out infinite;
+  --animate-trail-glow: trail-glow 2.4s ease-in-out infinite;
+
+  @keyframes gem-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes trail-glow {
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
   --animate-reward: reward-fade 4s ease-out forwards;
   --animate-aura: aura-pulse 2.4s ease-in-out infinite;
 
@@ -51,4 +77,105 @@
     background-color: var(--color-bg);
     color: var(--color-fg);
   }
+}
+
+/*
+ * Angular "carved temple" utilities. All colours come from the palette tokens via color-mix().
+ *
+ * Two-layer chamfer frame (see components/ui/Frame.tsx):
+ *   outer element  - no clip-path; owns layout and the keyboard focus ring (never clipped)
+ *   .frame-clip    - border layer, clipped to the chamfered shape
+ *   .frame-clip-inner - fill layer inset 1px, chamfer reduced by 0.6px so the diagonal
+ *                       border is as thin as the straight edges (1px * (2 - sqrt 2))
+ */
+@utility chamfer-none {
+  --chamfer: 0px;
+}
+@utility chamfer-sm {
+  --chamfer: 6px;
+}
+@utility chamfer-md {
+  --chamfer: 10px;
+}
+@utility chamfer-lg {
+  --chamfer: 16px;
+}
+
+@utility frame-clip {
+  clip-path: polygon(
+    var(--chamfer, 10px) 0,
+    calc(100% - var(--chamfer, 10px)) 0,
+    100% var(--chamfer, 10px),
+    100% calc(100% - var(--chamfer, 10px)),
+    calc(100% - var(--chamfer, 10px)) 100%,
+    var(--chamfer, 10px) 100%,
+    0 calc(100% - var(--chamfer, 10px)),
+    0 var(--chamfer, 10px)
+  );
+}
+
+@utility frame-clip-inner {
+  --chamfer-inner: max(0px, calc(var(--chamfer, 10px) - 0.6px));
+  clip-path: polygon(
+    var(--chamfer-inner) 0,
+    calc(100% - var(--chamfer-inner)) 0,
+    100% var(--chamfer-inner),
+    100% calc(100% - var(--chamfer-inner)),
+    calc(100% - var(--chamfer-inner)) 100%,
+    var(--chamfer-inner) 100%,
+    0 calc(100% - var(--chamfer-inner)),
+    0 var(--chamfer-inner)
+  );
+}
+
+/* Only the two top corners cut: used for tabs. */
+@utility clip-tab {
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
+}
+
+/* Thin carved bevel: light edge top-left, dark edge bottom-right. */
+@utility bevel {
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--color-secondary) 18%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--color-bg) 70%, transparent);
+}
+
+/* Fill surfaces (always opaque, so the border layer only shows as the 1px rim). */
+@utility surface-panel {
+  background-color: var(--color-panel);
+}
+@utility surface-bg {
+  background-color: var(--color-bg);
+}
+@utility surface-primary {
+  background-color: var(--color-primary);
+}
+@utility surface-stone {
+  background-color: var(--color-panel);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-secondary) 3%, transparent) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-secondary) 7%, var(--color-panel)), var(--color-panel) 70%);
+}
+@utility surface-gold {
+  background-color: var(--color-panel);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-accent) 3%, transparent) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 9%, var(--color-panel)), var(--color-panel) 70%);
+}
+
+/* Segment ticks drawn over progress bars. */
+@utility bar-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    color-mix(in srgb, var(--color-bg) 85%, transparent) calc(10% - 1px) 10%
+  );
 }

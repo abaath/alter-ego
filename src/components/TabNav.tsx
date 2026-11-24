@@ -32,7 +32,8 @@ export function TabNav<T extends string>({ tabs, activeId, onChange, label }: Ta
   }
 
   return (
-    <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto">
+    // p-1 leaves room for the 2px focus outline + 2px offset inside the scroll container, so it is never clipped.
+    <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto p-1">
       {tabs.map((tab, index) => {
         const isActive = tab.id === activeId
         return (
@@ -49,10 +50,24 @@ export function TabNav<T extends string>({ tabs, activeId, onChange, label }: Ta
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2 font-display text-sm font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-primary ${
-              isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-fg'
+            className={`relative isolate shrink-0 whitespace-nowrap px-4 py-2 font-display text-sm font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              isActive ? 'text-primary' : 'text-secondary hover:text-fg'
             }`}
           >
+            {/* Decorative layers only; the button itself stays unclipped for the focus ring. */}
+            {isActive && (
+              <>
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 clip-tab bg-secondary/30" />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-px top-px bottom-0 -z-10 clip-tab surface-panel bevel"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-2 bottom-0 h-0.5 bg-accent [clip-path:polygon(0_0,100%_0,calc(100%-3px)_100%,3px_100%)]"
+                />
+              </>
+            )}
             {tab.label}
           </button>
         )

@@ -49,3 +49,4 @@ Define these as Tailwind v4 theme tokens in CSS (`@theme`). Never hard-code hex 
 
 ## Current phase
 Phase 4: Progression systems (complete).
+Visual redesign pass (in progress).

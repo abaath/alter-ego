@@ -6,13 +6,15 @@ import { MAX_QUEST_DESCRIPTION_LENGTH, MAX_QUEST_TITLE_LENGTH, normalizeQuestTit
 import { rewardFor } from '../game/rewards'
 import type { AttributeKey } from '../types/character'
 import type { Difficulty, Quest, QuestCategory, QuestKind } from '../types/game'
+import { AngularButton } from './ui/AngularButton'
+import { Frame } from './ui/Frame'
 
 interface AddQuestFormProps {
   onAdd: (quest: Quest) => void
 }
 
 const FIELD_CLASS =
-  'mt-1 w-full rounded-md border border-primary/30 bg-bg px-3 py-2 text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary'
+  'mt-1 w-full border border-secondary/30 bg-bg px-3 py-2 text-fg bevel focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary'
 const LABEL_CLASS = 'block text-sm font-semibold text-fg'
 
 export function AddQuestForm({ onAdd }: AddQuestFormProps) {
@@ -41,7 +43,7 @@ export function AddQuestForm({ onAdd }: AddQuestFormProps) {
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="rounded-2xl bg-panel p-6">
+    <Frame as="section" aria-labelledby={`${id}-heading`} chamfer="lg" className="self-start p-6">
       <h2 id={`${id}-heading`} className="font-display text-lg font-semibold text-primary">
         New quest
       </h2>
@@ -162,13 +164,10 @@ export function AddQuestForm({ onAdd }: AddQuestFormProps) {
           </span>
         </p>
 
-        <button
-          type="submit"
-          className="w-full rounded-lg border border-primary bg-primary px-4 py-2 font-semibold text-bg hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
+        <AngularButton type="submit" className="w-full">
           Add quest
-        </button>
+        </AngularButton>
       </form>
-    </section>
+    </Frame>
   )
 }

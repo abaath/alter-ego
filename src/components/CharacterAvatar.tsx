@@ -6,8 +6,19 @@ interface CharacterAvatarProps {
   size?: number
 }
 
+/** Points of a regular octagon centred in the 100x100 viewBox, flat edges top/bottom/left/right. */
+function octagon(radius: number): string {
+  return Array.from({ length: 8 }, (_, k) => {
+    const angle = ((22.5 + 45 * k) * Math.PI) / 180
+    return `${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`
+  }).join(' ')
+}
+
+const OUTER_RING = octagon(48)
+const FRAME = octagon(44)
+
 /**
- * Stage 1: violet ring. Stage 2: adds a lavender outer ring and glow.
+ * Octagonal avatar. Stage 1: violet frame. Stage 2: adds a lavender outer ring and glow.
  * Stage 3: adds a gold crest. Stage 4: adds a pulsing gold aura (off for reduced motion).
  */
 export function CharacterAvatar({ name, stage = 1, size = 96 }: CharacterAvatarProps) {
@@ -21,24 +32,22 @@ export function CharacterAvatar({ name, stage = 1, size = 96 }: CharacterAvatarP
       className={stage >= 2 ? '[filter:drop-shadow(0_0_6px_var(--color-secondary))]' : undefined}
     >
       {stage >= 2 && (
-        <circle cx="50" cy="50" r="47.5" fill="none" strokeWidth="1.5" className="stroke-secondary" />
+        <polygon points={OUTER_RING} fill="none" strokeWidth="1.5" className="stroke-secondary" />
       )}
       {stage >= 4 && (
-        <circle
-          cx="50"
-          cy="50"
-          r="47.5"
+        <polygon
+          points={OUTER_RING}
           fill="none"
           strokeWidth="2.5"
           className="animate-aura stroke-accent motion-reduce:animate-none"
         />
       )}
-      <circle cx="50" cy="50" r="42" strokeWidth="4" className="fill-panel stroke-primary" />
-      <circle cx="50" cy="40" r="14" className="fill-secondary" />
-      <path d="M24 80c4-15 14-22 26-22s22 7 26 22" className="fill-secondary" />
+      <polygon points={FRAME} strokeWidth="4" strokeLinejoin="miter" className="fill-panel stroke-primary" />
+      <circle cx="50" cy="40" r="13" className="fill-secondary" />
+      <path d="M26 78c4-14 13-21 24-21s20 7 24 21" className="fill-secondary" />
       {stage >= 3 && (
         <path
-          d="M39 25 L42 17 L45 25 Z M46.5 23 L50 13 L53.5 23 Z M55 25 L58 17 L61 25 Z"
+          d="M39 27 L42 19 L45 27 Z M46.5 25 L50 15 L53.5 25 Z M55 27 L58 19 L61 27 Z"
           className="fill-accent"
         />
       )}

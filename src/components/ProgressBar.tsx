@@ -18,6 +18,10 @@ interface ProgressBarProps {
   tone?: ProgressTone
 }
 
+/**
+ * Angular bar: chamfered ends (clip-path is safe here, the bar has no border or focus ring)
+ * and faint segment ticks drawn over the fill.
+ */
 export function ProgressBar({ value, max, label, tone = 'primary' }: ProgressBarProps) {
   const percent = progressPercent(value, max)
   // Width is not a transform, so MotionConfig's reducedMotion does not cover it; handle it here.
@@ -31,14 +35,15 @@ export function ProgressBar({ value, max, label, tone = 'primary' }: ProgressBar
       aria-valuemax={100}
       aria-valuenow={Math.round(percent)}
       aria-valuetext={`${value} / ${max}`}
-      className="h-2 w-full overflow-hidden rounded-full bg-bg"
+      className="relative h-2.5 w-full overflow-hidden bg-bg bevel frame-clip [--chamfer:4px]"
     >
       <motion.div
-        className={`h-full rounded-full ${FILL_CLASS[tone]}`}
+        className={`h-full ${FILL_CLASS[tone]}`}
         initial={false}
         animate={{ width: `${percent}%` }}
         transition={reduceMotion ? INSTANT : SPRING}
       />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bar-ticks" />
     </div>
   )
 }
