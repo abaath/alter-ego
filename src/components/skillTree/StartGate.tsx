@@ -1,4 +1,4 @@
-const SIZE = { sm: 72, lg: 128 } as const
+const SIZE = { xs: 48, sm: 72, lg: 128 } as const
 
 /** Decorative angular start gate at the root of the skill tree (aria-hidden). */
 export function StartGate({ size = 'lg' }: { size?: keyof typeof SIZE }) {

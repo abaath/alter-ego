@@ -1,11 +1,13 @@
 import type { HTMLAttributes } from 'react'
 
-export type FrameTone = 'muted' | 'secondary' | 'primary' | 'accent'
+export type FrameTone = 'muted' | 'ember' | 'secondary' | 'primary' | 'accent'
 export type FrameFill = 'panel' | 'bg' | 'stone' | 'gold' | 'primary'
 export type FrameChamfer = 'none' | 'sm' | 'md' | 'lg'
 
 const TONE_CLASS: Record<FrameTone, string> = {
   muted: 'bg-secondary/25',
+  /** Locked skill rim: same lavender intensity as a locked vein. */
+  ember: 'bg-secondary/40',
   secondary: 'bg-secondary/60',
   primary: 'bg-primary',
   accent: 'bg-accent',

@@ -10,7 +10,7 @@ interface AttributesPanelProps {
 export function AttributesPanel({ values }: AttributesPanelProps) {
   return (
     <Frame as="section" aria-labelledby="attributes-heading" chamfer="lg" className="p-6">
-      <h2 id="attributes-heading" className="font-display text-lg font-semibold text-primary">
+      <h2 id="attributes-heading" className="font-display text-lg font-semibold text-primary-text">
         Attributes
       </h2>
       <ul className="mt-4 space-y-3">

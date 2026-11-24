@@ -44,7 +44,7 @@ export function AddQuestForm({ onAdd }: AddQuestFormProps) {
 
   return (
     <Frame as="section" aria-labelledby={`${id}-heading`} chamfer="lg" className="self-start p-6">
-      <h2 id={`${id}-heading`} className="font-display text-lg font-semibold text-primary">
+      <h2 id={`${id}-heading`} className="font-display text-lg font-semibold text-primary-text">
         New quest
       </h2>
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">

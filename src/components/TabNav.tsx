@@ -51,7 +51,7 @@ export function TabNav<T extends string>({ tabs, activeId, onChange, label }: Ta
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={`relative isolate shrink-0 whitespace-nowrap px-4 py-2 font-display text-sm font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              isActive ? 'text-primary' : 'text-secondary hover:text-fg'
+              isActive ? 'text-primary-text' : 'text-secondary hover:text-fg'
             }`}
           >
             {/* Decorative layers only; the button itself stays unclipped for the focus ring. */}

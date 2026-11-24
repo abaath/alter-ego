@@ -82,7 +82,7 @@ export function QuestsScreen() {
             chamfer="lg"
             className="p-6"
           >
-            <h2 id={`${section.id}-heading`} className="font-display text-lg font-semibold text-primary">
+            <h2 id={`${section.id}-heading`} className="font-display text-lg font-semibold text-primary-text">
               {section.title}
             </h2>
             {section.quests.length === 0 ? (

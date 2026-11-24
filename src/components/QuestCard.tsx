@@ -12,7 +12,7 @@ export type QuestStatus = 'available' | 'done-today' | 'completed'
 const DIFFICULTY_LOOK: Record<Difficulty, { tone: FrameTone; text: string }> = {
   easy: { tone: 'secondary', text: 'text-secondary' },
   medium: { tone: 'secondary', text: 'text-secondary' },
-  hard: { tone: 'primary', text: 'text-primary' },
+  hard: { tone: 'primary', text: 'text-primary-text' },
   epic: { tone: 'accent', text: 'text-accent' },
 }
 

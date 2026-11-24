@@ -7,6 +7,9 @@
   --color-fg: #F4F4F5;
   --color-bg: #09090B;
   --color-panel: #18181B;
+  /* Violet for text only: 85% violet + 15% off-white = 5.20:1 on panel, 5.84:1 on background.
+     Plain --color-primary stays for icons, rims, gems and bars. */
+  --color-primary-text: color-mix(in srgb, var(--color-primary) 85%, var(--color-fg));
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
@@ -15,7 +18,7 @@
   --radius-*: initial;
 
   --animate-gem-pulse: gem-pulse 2s ease-in-out infinite;
-  --animate-trail-glow: trail-glow 2.4s ease-in-out infinite;
+  --animate-vein-breathe: vein-breathe 3.2s ease-in-out infinite;
 
   @keyframes gem-pulse {
     0%,
@@ -27,10 +30,11 @@
     }
   }
 
-  @keyframes trail-glow {
+  /* Slow shimmer for skill-tree veins: multiplies with the state intensity set on the parent group. */
+  @keyframes vein-breathe {
     0%,
     100% {
-      opacity: 0.6;
+      opacity: 0.7;
     }
     50% {
       opacity: 1;
@@ -169,6 +173,22 @@
       transparent 2px 7px
     ),
     linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 9%, var(--color-panel)), var(--color-panel) 70%);
+}
+
+/*
+ * Skill-tree glow: a tight bright core plus a soft outer bloom, cast by an unclipped layer so the
+ * halo follows chamfered shapes without being cut off. Radius comes from --glow-size (see glow.ts).
+ */
+@utility glow-accent {
+  filter: drop-shadow(0 0 1.5px var(--color-accent))
+    drop-shadow(0 0 var(--glow-size, 10px) color-mix(in srgb, var(--color-accent) 70%, transparent));
+}
+@utility glow-primary {
+  filter: drop-shadow(0 0 1px var(--color-primary))
+    drop-shadow(0 0 var(--glow-size, 6px) color-mix(in srgb, var(--color-primary) 55%, transparent));
+}
+@utility glow-ember {
+  filter: drop-shadow(0 0 var(--glow-size, 4px) color-mix(in srgb, var(--color-secondary) 30%, transparent));
 }
 
 /* Segment ticks drawn over progress bars. */

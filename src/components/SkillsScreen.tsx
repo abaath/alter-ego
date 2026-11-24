@@ -24,7 +24,7 @@ export function SkillsScreen() {
   return (
     <div className="space-y-6">
       <Frame as="section" aria-labelledby="skill-points-heading" chamfer="lg" className="p-6">
-        <h2 id="skill-points-heading" className="font-display text-lg font-semibold text-primary">
+        <h2 id="skill-points-heading" className="font-display text-lg font-semibold text-primary-text">
           Skill tree
         </h2>
         <p className="mt-2 text-fg">

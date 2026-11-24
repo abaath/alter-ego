@@ -10,7 +10,7 @@ export function AchievementsScreen() {
   return (
     <Frame as="section" aria-labelledby="achievements-heading" chamfer="lg" className="p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="achievements-heading" className="font-display text-lg font-semibold text-primary">
+        <h2 id="achievements-heading" className="font-display text-lg font-semibold text-primary-text">
           Achievements
         </h2>
         <p className="text-sm text-secondary">

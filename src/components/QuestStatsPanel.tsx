@@ -27,7 +27,7 @@ export function QuestStatsPanel({ stats }: QuestStatsPanelProps) {
 
   return (
     <Frame as="section" aria-labelledby="quest-stats-heading" chamfer="lg" className="p-6">
-      <h2 id="quest-stats-heading" className="font-display text-lg font-semibold text-primary">
+      <h2 id="quest-stats-heading" className="font-display text-lg font-semibold text-primary-text">
         Quest statistics
       </h2>
       <dl className="mt-4 grid grid-cols-2 gap-3">
