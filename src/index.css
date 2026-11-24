@@ -7,6 +7,9 @@
   --color-fg: #F4F4F5;
   --color-bg: #09090B;
   --color-panel: #18181B;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
 }
 
 @layer base {

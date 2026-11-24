@@ -1,0 +1,22 @@
+import { ATTRIBUTES } from '../data/attributes'
+import type { AttributeValues } from '../types/character'
+import { AttributeCard } from './AttributeCard'
+
+interface AttributesPanelProps {
+  values: AttributeValues
+}
+
+export function AttributesPanel({ values }: AttributesPanelProps) {
+  return (
+    <section aria-labelledby="attributes-heading" className="rounded-2xl bg-panel p-6">
+      <h2 id="attributes-heading" className="font-display text-lg font-semibold text-primary">
+        Attributes
+      </h2>
+      <ul className="mt-4 space-y-3">
+        {ATTRIBUTES.map((definition) => (
+          <AttributeCard key={definition.key} definition={definition} value={values[definition.key]} />
+        ))}
+      </ul>
+    </section>
+  )
+}
