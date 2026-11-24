@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { progressPercent } from '../game/progress'
 
 type ProgressTone = 'accent' | 'primary'
@@ -6,6 +7,9 @@ const FILL_CLASS: Record<ProgressTone, string> = {
   accent: 'bg-accent',
   primary: 'bg-primary',
 }
+
+const SPRING = { type: 'spring', stiffness: 120, damping: 20 } as const
+const INSTANT = { duration: 0 } as const
 
 interface ProgressBarProps {
   value: number
@@ -16,6 +20,8 @@ interface ProgressBarProps {
 
 export function ProgressBar({ value, max, label, tone = 'primary' }: ProgressBarProps) {
   const percent = progressPercent(value, max)
+  // Width is not a transform, so MotionConfig's reducedMotion does not cover it; handle it here.
+  const reduceMotion = useReducedMotion()
 
   return (
     <div
@@ -27,9 +33,11 @@ export function ProgressBar({ value, max, label, tone = 'primary' }: ProgressBar
       aria-valuetext={`${value} / ${max}`}
       className="h-2 w-full overflow-hidden rounded-full bg-bg"
     >
-      <div
-        className={`h-full rounded-full ${FILL_CLASS[tone]} transition-[width] duration-500 motion-reduce:transition-none`}
-        style={{ width: `${percent}%` }}
+      <motion.div
+        className={`h-full rounded-full ${FILL_CLASS[tone]}`}
+        initial={false}
+        animate={{ width: `${percent}%` }}
+        transition={reduceMotion ? INSTANT : SPRING}
       />
     </div>
   )

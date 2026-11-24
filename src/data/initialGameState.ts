@@ -4,7 +4,6 @@ import type { GameState } from '../types/game'
 export const INITIAL_GAME_STATE: GameState = {
   character: {
     name: 'AK',
-    title: 'Novice Seeker',
     totalXp: 0,
     attributes: {
       strength: 10,
@@ -58,4 +57,6 @@ export const INITIAL_GAME_STATE: GameState = {
     },
   ],
   log: [],
+  unlockedSkills: [],
+  achievements: [],
 }

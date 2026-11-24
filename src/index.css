@@ -12,16 +12,15 @@
   --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
 
   --animate-reward: reward-fade 4s ease-out forwards;
-  --animate-level-up: level-up 400ms ease-out;
+  --animate-aura: aura-pulse 2.4s ease-in-out infinite;
 
-  @keyframes level-up {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
+  @keyframes aura-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
     }
-    to {
+    50% {
       opacity: 1;
-      transform: scale(1);
     }
   }
 

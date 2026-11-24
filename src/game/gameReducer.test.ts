@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, Quest } from '../types/game'
-import { applyCompletion, gameReducer } from './gameReducer'
+import { applyCompletion, applySkillUnlock, gameReducer } from './gameReducer'
+import { addDays } from './dates'
+import { skillPointsAvailable } from './skills'
 
 const readDaily: Quest = {
   id: 'q-read',
@@ -24,12 +26,13 @@ function makeState(): GameState {
   return {
     character: {
       name: 'AK',
-      title: 'Novice Seeker',
       totalXp: 450,
       attributes: { strength: 10, discipline: 10, confidence: 10, energy: 10, knowledge: 10 },
     },
     quests: [readDaily, epicOnce],
     log: [],
+    unlockedSkills: [],
+    achievements: [],
   }
 }
 
@@ -202,5 +205,115 @@ describe('applyCompletion records the actual attribute gain', () => {
     expect(state.log[0].points).toBe(0)
     expect(result?.points).toBe(0)
     expect(result?.xp).toBe(100)
+  })
+})
+
+describe('achievements are awarded by the reducer', () => {
+  const DAY = '2026-11-23'
+
+  it('the first completion awards First Quest, recorded with the date', () => {
+    // The fixture has one daily quest, so completing it also completes all daily quests today.
+    const { state, achievements } = applyCompletion(makeState(), 'q-read', DAY)
+    expect(achievements).toEqual(['first-quest', 'all-daily-quests'])
+    expect(state.achievements).toEqual([
+      { id: 'first-quest', date: DAY },
+      { id: 'all-daily-quests', date: DAY },
+    ])
+  })
+
+  it('an achievement is never awarded twice', () => {
+    const day1 = applyCompletion(makeState(), 'q-read', DAY)
+    const day2 = applyCompletion(day1.state, 'q-read', addDays(DAY, 1))
+    expect(day2.achievements).toEqual([])
+    expect(day2.state.achievements.filter((a) => a.id === 'first-quest')).toHaveLength(1)
+  })
+
+  it('a blocked duplicate completion awards nothing', () => {
+    const once = applyCompletion(makeState(), 'q-read', DAY).state
+    expect(applyCompletion(once, 'q-read', DAY).achievements).toEqual([])
+  })
+
+  it('the 7-day streak is awarded on day 7 and stays after the streak breaks', () => {
+    let state = makeState()
+    let earnedOnDay7: string[] = []
+    for (let i = 0; i < 7; i += 1) {
+      const step = applyCompletion(state, 'q-read', addDays(DAY, i))
+      state = step.state
+      if (i === 6) earnedOnDay7 = step.achievements
+    }
+    expect(earnedOnDay7).toContain('streak-7')
+
+    const afterGap = applyCompletion(state, 'q-read', addDays(DAY, 10)).state
+    expect(afterGap.achievements.filter((a) => a.id === 'streak-7')).toEqual([
+      { id: 'streak-7', date: addDays(DAY, 6) },
+    ])
+  })
+
+  it('COMPLETE_QUEST through the reducer records achievements', () => {
+    const state = gameReducer(makeState(), { type: 'COMPLETE_QUEST', questId: 'q-read', date: DAY })
+    expect(state.achievements.map((a) => a.id)).toEqual(['first-quest', 'all-daily-quests'])
+  })
+})
+
+describe('applySkillUnlock', () => {
+  const DAY = '2026-11-23'
+
+  function skillState(totalXp: number, strength: number): GameState {
+    const base = makeState()
+    return {
+      ...base,
+      character: { ...base.character, totalXp, attributes: { ...base.character.attributes, strength } },
+    }
+  }
+
+  it('spends a point, records the unlock and awards First Skill', () => {
+    const { state, result, achievements } = applySkillUnlock(skillState(500, 15), 'strength-1', DAY)
+    expect(state.unlockedSkills).toEqual([{ id: 'strength-1', date: DAY }])
+    expect(skillPointsAvailable(2, state.unlockedSkills.length)).toBe(0)
+    expect(result).toEqual({ skillId: 'strength-1' })
+    expect(achievements).toEqual(['first-skill'])
+  })
+
+  it('is blocked without a skill point', () => {
+    const start = skillState(0, 15)
+    const { state, result, achievements } = applySkillUnlock(start, 'strength-1', DAY)
+    expect(state).toBe(start)
+    expect(result).toBeNull()
+    expect(achievements).toEqual([])
+  })
+
+  it('is blocked without the prerequisite skill', () => {
+    const start = skillState(1000, 25)
+    expect(applySkillUnlock(start, 'strength-2', DAY).state).toBe(start)
+  })
+
+  it('is blocked when the attribute is too low', () => {
+    const start = skillState(500, 14)
+    expect(applySkillUnlock(start, 'strength-1', DAY).state).toBe(start)
+  })
+
+  it('ignores a duplicate unlock', () => {
+    const once = applySkillUnlock(skillState(1000, 15), 'strength-1', DAY).state
+    expect(applySkillUnlock(once, 'strength-1', DAY).state).toBe(once)
+  })
+
+  it('ignores an unknown skill id and an invalid date', () => {
+    const start = skillState(500, 15)
+    expect(applySkillUnlock(start, 'nope', DAY).state).toBe(start)
+    expect(applySkillUnlock(start, 'strength-1', '2026-02-30').state).toBe(start)
+  })
+
+  it('UNLOCK_SKILL through the reducer unlocks the skill', () => {
+    const state = gameReducer(skillState(500, 15), { type: 'UNLOCK_SKILL', skillId: 'strength-1', date: DAY })
+    expect(state.unlockedSkills.map((s) => s.id)).toEqual(['strength-1'])
+  })
+
+  it('completing a branch with the third unlock awards Branch Master', () => {
+    const first = applySkillUnlock(skillState(1500, 40), 'strength-1', DAY)
+    const second = applySkillUnlock(first.state, 'strength-2', DAY)
+    const third = applySkillUnlock(second.state, 'strength-3', DAY)
+    expect(first.achievements).toEqual(['first-skill'])
+    expect(second.achievements).toEqual([])
+    expect(third.achievements).toEqual(['branch-master'])
   })
 })

@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ATTRIBUTES } from '../data/attributes'
+import { evolutionStage } from '../game/evolution'
 import { applyCompletion } from '../game/gameReducer'
+import { levelFromXp } from '../game/level'
 import { canComplete } from '../game/quests'
 import { formatReward } from '../game/rewards'
+import { titleForLevel } from '../game/titles'
 import { useGame } from '../hooks/useGame'
+import { useNotifications } from '../hooks/useNotifications'
 import { useToday } from '../hooks/useToday'
 import type { Quest } from '../types/game'
 import { AddQuestForm } from './AddQuestForm'
@@ -16,9 +20,15 @@ const REWARD_MESSAGE_MS = 4000
 
 export function QuestsScreen() {
   const { state, dispatch } = useGame()
+  const { notifyAchievements } = useNotifications()
   const today = useToday()
   const [reward, setReward] = useState<{ id: number; text: string } | null>(null)
-  const [levelUp, setLevelUp] = useState<{ level: number; gained: number } | null>(null)
+  const [levelUp, setLevelUp] = useState<{
+    level: number
+    gained: number
+    newTitle?: string
+    evolved: boolean
+  } | null>(null)
 
   useEffect(() => {
     if (reward === null) return
@@ -33,15 +43,24 @@ export function QuestsScreen() {
 
   function handleComplete(quest: Quest) {
     // Same pure rules the reducer uses; tells us what was earned without repeating the logic.
-    const { result } = applyCompletion(state, quest.id, today)
+    const { result, achievements } = applyCompletion(state, quest.id, today)
     dispatch({ type: 'COMPLETE_QUEST', questId: quest.id, date: today })
+    notifyAchievements(achievements)
     if (result === null) return
 
     const attributeLabel = ATTRIBUTES.find((item) => item.key === result.attribute)?.label ?? ''
     const text = formatReward(result.xp, result.points, attributeLabel)
     setReward((previous) => ({ id: (previous?.id ?? 0) + 1, text }))
     if (result.levelsGained > 0) {
-      setLevelUp({ level: result.newLevel, gained: result.levelsGained })
+      const oldLevel = levelFromXp(state.character.totalXp)
+      const oldTitle = titleForLevel(oldLevel)
+      const newTitle = titleForLevel(result.newLevel)
+      setLevelUp({
+        level: result.newLevel,
+        gained: result.levelsGained,
+        newTitle: newTitle !== oldTitle ? newTitle : undefined,
+        evolved: evolutionStage(oldLevel) !== evolutionStage(result.newLevel),
+      })
     }
   }
 
@@ -85,6 +104,8 @@ export function QuestsScreen() {
         <LevelUpModal
           level={levelUp.level}
           levelsGained={levelUp.gained}
+          newTitle={levelUp.newTitle}
+          evolved={levelUp.evolved}
           onClose={() => setLevelUp(null)}
         />
       )}

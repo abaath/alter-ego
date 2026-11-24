@@ -32,7 +32,7 @@ export function TabNav<T extends string>({ tabs, activeId, onChange, label }: Ta
   }
 
   return (
-    <div role="tablist" aria-label={label} className="flex gap-2">
+    <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto">
       {tabs.map((tab, index) => {
         const isActive = tab.id === activeId
         return (
@@ -49,7 +49,7 @@ export function TabNav<T extends string>({ tabs, activeId, onChange, label }: Ta
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            className={`border-b-2 px-3 py-2 font-display text-sm font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-primary ${
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2 font-display text-sm font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-primary ${
               isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-fg'
             }`}
           >

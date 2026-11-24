@@ -1,15 +1,18 @@
 import type { AttributeKey } from '../types/character'
-import type { GameState, Quest } from '../types/game'
+import type { AchievementId, GameState, Quest } from '../types/game'
+import { evaluateAchievements } from './achievements'
 import { isDateKey } from './dates'
 import { levelFromXp, levelsGained } from './level'
 import { normalizeName } from './name'
 import { canComplete, normalizeQuestDescription, normalizeQuestTitle } from './quests'
 import { applyAttributeGain, rewardFor } from './rewards'
+import { canUnlockSkill, getSkill } from './skills'
 
 export type GameAction =
   | { type: 'ADD_QUEST'; quest: Quest }
   | { type: 'COMPLETE_QUEST'; questId: string; date: string }
   | { type: 'RENAME_CHARACTER'; name: string }
+  | { type: 'UNLOCK_SKILL'; skillId: string; date: string }
 
 /** What a successful completion earned, for the reward message and level-up modal. */
 export interface CompletionResult {
@@ -21,18 +24,37 @@ export interface CompletionResult {
   newLevel: number
 }
 
+export interface SkillUnlockResult {
+  skillId: string
+}
+
+/** Records any newly earned achievements on `date`. Already-earned ones are never added again. */
+function awardAchievements(
+  state: GameState,
+  date: string,
+): { state: GameState; achievements: AchievementId[] } {
+  const achievements = evaluateAchievements(state, date)
+  if (achievements.length === 0) {
+    return { state, achievements }
+  }
+  return {
+    state: { ...state, achievements: [...state.achievements, ...achievements.map((id) => ({ id, date }))] },
+    achievements,
+  }
+}
+
 /**
- * Completes a quest on `date` if the rules allow it.
- * Returns the same state object and a null result when nothing should change.
+ * Completes a quest on `date` if the rules allow it, then awards achievements.
+ * Returns the same state object, a null result and no achievements when nothing should change.
  */
 export function applyCompletion(
   state: GameState,
   questId: string,
   date: string,
-): { state: GameState; result: CompletionResult | null } {
+): { state: GameState; result: CompletionResult | null; achievements: AchievementId[] } {
   const quest = state.quests.find((candidate) => candidate.id === questId)
   if (!quest || !isDateKey(date) || !canComplete(quest, state.log, date)) {
-    return { state, result: null }
+    return { state, result: null, achievements: [] }
   }
 
   const reward = rewardFor(quest.difficulty)
@@ -43,7 +65,7 @@ export function applyCompletion(
   const attributes = applyAttributeGain(state.character.attributes, quest.attribute, reward.points)
   const pointsGained = attributes[quest.attribute] - state.character.attributes[quest.attribute]
 
-  const nextState: GameState = {
+  const completed: GameState = {
     ...state,
     character: {
       ...state.character,
@@ -55,9 +77,10 @@ export function applyCompletion(
       { questId, date, xp: reward.xp, attribute: quest.attribute, points: pointsGained },
     ],
   }
+  const awarded = awardAchievements(completed, date)
 
   return {
-    state: nextState,
+    state: awarded.state,
     result: {
       questId,
       xp: reward.xp,
@@ -66,7 +89,31 @@ export function applyCompletion(
       levelsGained: levelsGained(oldXp, newXp),
       newLevel: levelFromXp(newXp),
     },
+    achievements: awarded.achievements,
   }
+}
+
+/**
+ * Unlocks a skill on `date` if it is available (prerequisite, attribute and a skill point),
+ * then awards achievements. Returns the same state object when nothing should change.
+ */
+export function applySkillUnlock(
+  state: GameState,
+  skillId: string,
+  date: string,
+): { state: GameState; result: SkillUnlockResult | null; achievements: AchievementId[] } {
+  const skill = getSkill(skillId)
+  if (!skill || !isDateKey(date) || !canUnlockSkill(skill, state)) {
+    return { state, result: null, achievements: [] }
+  }
+
+  const unlocked: GameState = {
+    ...state,
+    unlockedSkills: [...state.unlockedSkills, { id: skillId, date }],
+  }
+  const awarded = awardAchievements(unlocked, date)
+
+  return { state: awarded.state, result: { skillId }, achievements: awarded.achievements }
 }
 
 function addQuest(state: GameState, incoming: Quest): GameState {
@@ -99,5 +146,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return applyCompletion(state, action.questId, action.date).state
     case 'RENAME_CHARACTER':
       return renameCharacter(state, action.name)
+    case 'UNLOCK_SKILL':
+      return applySkillUnlock(state, action.skillId, action.date).state
   }
 }

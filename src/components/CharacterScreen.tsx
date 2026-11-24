@@ -1,3 +1,4 @@
+import { getSkill } from '../game/skills'
 import { computeQuestStats } from '../game/stats'
 import { useGame } from '../hooks/useGame'
 import { useToday } from '../hooks/useToday'
@@ -9,12 +10,14 @@ export function CharacterScreen() {
   const { state, dispatch } = useGame()
   const today = useToday()
   const stats = computeQuestStats(state.log, today)
+  const skillNames = state.unlockedSkills.flatMap((entry) => getSkill(entry.id)?.name ?? [])
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-6">
         <CharacterCard
           character={state.character}
+          skillNames={skillNames}
           onRename={(name) => dispatch({ type: 'RENAME_CHARACTER', name })}
         />
         <QuestStatsPanel stats={stats} />

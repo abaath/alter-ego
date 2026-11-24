@@ -15,7 +15,6 @@ export type AttributeValues = Record<AttributeKey, number>
 
 export interface Character {
   name: string
-  title: string
   totalXp: number
   attributes: AttributeValues
 }
