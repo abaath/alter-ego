@@ -4,9 +4,12 @@ import '@fontsource-variable/cinzel'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from './App.tsx'
+import { GameProvider } from './state/GameProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <GameProvider>
+      <App />
+    </GameProvider>
   </StrictMode>,
 )

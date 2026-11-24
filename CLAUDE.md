@@ -48,4 +48,4 @@ Define these as Tailwind v4 theme tokens in CSS (`@theme`). Never hard-code hex 
 - Write a Vitest test alongside every piece of game logic. Tests must pass before a feature is called done.
 
 ## Current phase
-Phase 2: Character interface (complete).
+Phase 3: Game mechanics (complete).

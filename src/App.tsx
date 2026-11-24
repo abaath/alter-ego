@@ -1,31 +1,34 @@
 import { useState } from 'react'
-import { AttributesPanel } from './components/AttributesPanel'
-import { CharacterCard } from './components/CharacterCard'
-import { QuestStatsPanel } from './components/QuestStatsPanel'
-import { SAMPLE_CHARACTER } from './data/sampleCharacter'
-import { SAMPLE_QUEST_STATS } from './data/sampleQuestStats'
+import { CharacterScreen } from './components/CharacterScreen'
+import { QuestsScreen } from './components/QuestsScreen'
+import { TabNav } from './components/TabNav'
+import type { TabItem } from './components/TabNav'
+
+type TabId = 'character' | 'quests'
+
+const TABS: readonly TabItem<TabId>[] = [
+  { id: 'character', label: 'Character' },
+  { id: 'quests', label: 'Quests' },
+]
 
 function App() {
-  // Name lives in React state only; it resets on refresh until Phase 5 adds saving.
-  const [name, setName] = useState(SAMPLE_CHARACTER.name)
-  const character = { ...SAMPLE_CHARACTER, name }
+  const [activeTab, setActiveTab] = useState<TabId>('character')
 
   return (
     <div className="min-h-svh">
-      <header className="border-b border-primary/20 px-4 py-4 sm:px-6">
-        <div className="mx-auto max-w-5xl">
+      <header className="border-b border-primary/20 px-4 pt-4 sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3">
           <h1 className="font-display text-2xl font-bold tracking-widest text-primary">
             ALTER EGO
           </h1>
+          <TabNav tabs={TABS} activeId={activeTab} onChange={setActiveTab} label="Main sections" />
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <CharacterCard character={character} onRename={setName} />
-          <QuestStatsPanel stats={SAMPLE_QUEST_STATS} />
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+          {activeTab === 'character' ? <CharacterScreen /> : <QuestsScreen />}
         </div>
-        <AttributesPanel values={character.attributes} />
       </main>
     </div>
   )

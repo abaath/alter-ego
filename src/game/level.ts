@@ -17,3 +17,8 @@ export function levelFromXp(totalXp: number): number {
 export function xpIntoLevel(totalXp: number): number {
   return sanitizeXp(totalXp) % XP_PER_LEVEL
 }
+
+/** How many levels were gained going from oldXp to newXp. Never negative. */
+export function levelsGained(oldXp: number, newXp: number): number {
+  return Math.max(0, levelFromXp(newXp) - levelFromXp(oldXp))
+}

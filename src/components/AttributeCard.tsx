@@ -1,16 +1,7 @@
-import { BookOpen, Crown, Dumbbell, Target, Zap } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { ATTRIBUTE_MAX } from '../data/attributes'
-import type { AttributeDefinition, AttributeKey } from '../types/character'
+import type { AttributeDefinition } from '../types/character'
+import { ATTRIBUTE_ICONS } from './attributeIcons'
 import { ProgressBar } from './ProgressBar'
-
-const ATTRIBUTE_ICONS: Record<AttributeKey, LucideIcon> = {
-  strength: Dumbbell,
-  discipline: Target,
-  confidence: Crown,
-  energy: Zap,
-  knowledge: BookOpen,
-}
 
 interface AttributeCardProps {
   definition: AttributeDefinition

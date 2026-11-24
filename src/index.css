@@ -10,6 +10,37 @@
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
+
+  --animate-reward: reward-fade 4s ease-out forwards;
+  --animate-level-up: level-up 400ms ease-out;
+
+  @keyframes level-up {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes reward-fade {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    10% {
+      opacity: 1;
+      transform: none;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
